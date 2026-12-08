@@ -1,0 +1,150 @@
+{%- comment -%}
+  ReviewMaker · balises SEO et données structurées (schema.org)
+  ---------------------------------------------------------------
+  Installation (Boutique en ligne > Thèmes > … > Modifier le code) :
+    1. Créer le snippet « rm-seo » et y coller ce fichier.
+    2. Dans layout/theme.liquid, juste avant </head>, ajouter :  {% render 'rm-seo' %}
+    3. Supprimer de la page d'accueil l'ancien bloc <script type="application/ld+json"> « Organization »
+       (sinon Google voit deux organisations différentes).
+    4. Supprimer du thème les balises og:* déjà présentes (og:type, og:title, og:description,
+       og:url, og:site_name), elles sont remplacées ici.
+    5. Envoyer seo/images/rm26-og-image.jpg dans Contenu > Fichiers (même nom de fichier).
+
+  Les valeurs entre [CROCHETS] sont à remplir. Tant qu'elles ne sont pas remplies, laissez
+  les lignes commentées : une adresse ou un téléphone faux est pire que pas d'adresse du tout.
+{%- endcomment -%}
+
+{%- liquid
+  assign rm_name = 'ReviewMaker'
+  assign rm_url = 'https://reviewmaker.fr'
+  assign rm_desc = page_description | default: 'Création de sites internet pour commerçants et artisans, payés une seule fois dès 990 €, et tags NFC pour récolter des avis Google.' | escape
+  assign rm_og = 'rm26-og-image.jpg' | file_url
+  if template.name == 'product' and product.featured_image
+    assign rm_og = product.featured_image | image_url: width: 1200
+  elsif template.name == 'article' and article.image
+    assign rm_og = article.image | image_url: width: 1200
+  endif
+-%}
+
+{%- if template.name == 'product' -%}
+  <meta property="og:type" content="product">
+{%- elsif template.name == 'article' -%}
+  <meta property="og:type" content="article">
+{%- else -%}
+  <meta property="og:type" content="website">
+{%- endif %}
+<meta property="og:site_name" content="{{ rm_name }}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{{ page_title | escape }}">
+<meta property="og:description" content="{{ rm_desc }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:image" content="https:{{ rm_og | remove: 'https:' }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ReviewMaker : sites internet pour commerçants et artisans">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page_title | escape }}">
+<meta name="twitter:description" content="{{ rm_desc }}">
+<meta name="twitter:image" content="https:{{ rm_og | remove: 'https:' }}">
+{%- comment -%} Coller ici le code de vérification Google Search Console et Bing Webmaster Tools {%- endcomment %}
+{%- comment -%}<meta name="google-site-verification" content="[CODE_GOOGLE]">{%- endcomment -%}
+{%- comment -%}<meta name="msvalidate.01" content="[CODE_BING]">{%- endcomment %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "{{ rm_url }}/#organization",
+      "name": "{{ rm_name }}",
+      "alternateName": "Review Maker",
+      "url": "{{ rm_url }}/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https:{{ 'rm26-icone-bleu.svg' | file_url | remove: 'https:' }}"
+      },
+      "image": "https:{{ rm_og | remove: 'https:' }}",
+      "email": "contact@reviewmaker.fr",
+      "description": "ReviewMaker crée des sites internet sur mesure pour les commerçants, artisans et indépendants (restaurants, salons de coiffure, barbiers, garages, salles de sport) : payés une seule fois dès 990 €, sans abonnement, avec un aperçu gratuit avant de payer et une mise en ligne en 5 à 10 jours. ReviewMaker vend aussi des tags NFC qui ouvrent la page d'avis Google d'un commerce.",
+      "areaServed": { "@type": "Country", "name": "France" },
+      "knowsLanguage": "fr",
+      "knowsAbout": [
+        "Création de site internet",
+        "Site vitrine pour commerçant",
+        "Référencement local",
+        "Fiche Google Business Profile",
+        "Avis Google",
+        "Tag NFC"
+      ]
+      {%- comment -%}
+      Décommenter et remplir dès que possible (copier la virgule avec) :
+      ,"telephone": "[+33 X XX XX XX XX]"
+      ,"address": {
+        "@type": "PostalAddress",
+        "streetAddress": "[ADRESSE]",
+        "postalCode": "[CODE POSTAL]",
+        "addressLocality": "[VILLE]",
+        "addressCountry": "FR"
+      }
+      ,"founder": { "@type": "Person", "name": "[PRÉNOM NOM]" }
+      ,"sameAs": [
+        "[URL fiche Google Business Profile]",
+        "[URL Instagram]",
+        "[URL LinkedIn]",
+        "[URL Facebook]"
+      ]
+      {%- endcomment %}
+    },
+    {
+      "@type": "WebSite",
+      "@id": "{{ rm_url }}/#website",
+      "url": "{{ rm_url }}/",
+      "name": "{{ rm_name }}",
+      "inLanguage": "fr-FR",
+      "publisher": { "@id": "{{ rm_url }}/#organization" }
+    }
+    {%- if template.name == 'index' -%}
+    ,
+    {
+      "@type": "Service",
+      "@id": "{{ rm_url }}/#site-sur-mesure",
+      "name": "Création de site internet sur mesure pour commerçants et artisans",
+      "serviceType": "Création de site internet",
+      "provider": { "@id": "{{ rm_url }}/#organization" },
+      "areaServed": { "@type": "Country", "name": "France" },
+      "audience": { "@type": "BusinessAudience", "audienceType": "Commerçants, artisans, restaurants, salons, garages, indépendants" },
+      "description": "Site internet de 5 pages maximum, textes rédigés et pensés pour Google, réservation ou prise de rendez-vous, fiche et avis Google mis en avant. Nom de domaine offert la première année, hébergement inclus, sans abonnement, 2 séries de retouches incluses. Aperçu gratuit avant de payer, en ligne en 5 à 10 jours.",
+      "offers": {
+        "@type": "Offer",
+        "price": "990",
+        "priceCurrency": "EUR",
+        "url": "{{ rm_url }}/#tarifs",
+        "availability": "https://schema.org/InStock",
+        "description": "Paiement unique de 990 €, ou 3 × 330 € sans frais. Tag NFC avis Google offert (valeur 35 €)."
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "{{ rm_url }}/#faq",
+      "mainEntity": [
+        { "@type": "Question", "name": "Combien coûte la création d'un site internet avec ReviewMaker ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "990 €, payés une seule fois, ou en 3 fois sans frais (3 × 330 €). Il n'y a ni abonnement ni engagement. Le tag NFC avis Google (valeur 35 €) est offert avec le site." } },
+        { "@type": "Question", "name": "Faut-il payer un abonnement mensuel ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Non. L'hébergement est inclus et le nom de domaine est offert la première année. Ensuite, vous renouvelez seulement le nom de domaine, qui est à votre nom." } },
+        { "@type": "Question", "name": "Puis-je voir mon site avant de payer ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Oui. Après un échange sur votre activité, nous préparons gratuitement la page d'accueil de votre site. Vous ne payez le premier tiers que si l'aperçu vous plaît." } },
+        { "@type": "Question", "name": "En combien de temps mon site est-il en ligne ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "En 5 à 10 jours après la validation de l'aperçu. Deux séries de retouches sont incluses après la mise en ligne." } },
+        { "@type": "Question", "name": "Mon site sera-t-il visible sur Google ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Les textes sont rédigés pour vos clients et pensés pour Google : votre métier, votre ville, vos services. Votre fiche Google et vos avis Google sont mis en avant sur le site." } },
+        { "@type": "Question", "name": "Pour quels métiers créez-vous des sites ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pour les commerçants, artisans et indépendants : restaurants, bars, salons de coiffure, barbiers, instituts, garages, salles de sport, artistes et tous les commerces de proximité." } },
+        { "@type": "Question", "name": "Comment fonctionne le tag NFC avis Google ?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Posé au comptoir, le tag ouvre votre page d'avis Google quand un client approche son téléphone. Aucune application à installer, un QR code est inclus pour les téléphones sans NFC. Il coûte 35 € en paiement unique, livraison offerte, avec une garantie à vie." } }
+      ]
+    }
+    {%- endif %}
+  ]
+}
+</script>
